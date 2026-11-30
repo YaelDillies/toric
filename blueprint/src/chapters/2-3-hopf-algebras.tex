@@ -455,7 +455,7 @@
 \begin{definition}[Diagonalizable bialgebras]
   \label{0-is-diag-bialg}
   % \uses{}
-  \lean{Bialgebra.IsDiagonalisable}
+  \lean{Bialgebra.IsDiagonalizable}
   \leanok
 
   A bialgebra is called diagonalizable if it is isomorphic to a group algebra.
@@ -465,7 +465,7 @@
 \begin{lemma}
   \label{0-is-diag-bialg-group-like-span}
   \uses{0-is-diag-bialg, 0-grp-like}
-  \lean{Bialgebra.span_isGroupLikeElem_eq_top_of_isDiagonalisable}
+  \lean{Bialgebra.span_isGroupLikeElem_eq_top_of_isDiagonalizable}
   \leanok
 
   A diagonalizable bialgebra is spanned by its group-like elements.
@@ -527,7 +527,7 @@
 \begin{corollary}
   \label{0-is-diag-bialg-iff-span-group-like}
   \uses{0-is-diag-bialg, 0-grp-like}
-  \lean{Bialgebra.isDiagonalisable_iff_span_isGroupLikeElem_eq_top}
+  \lean{Bialgebra.isDiagonalizable_iff_span_isGroupLikeElem_eq_top}
   \leanok
 
   A bialgebra over a domain is diagonalizable if and only if it is spanned by its

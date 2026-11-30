@@ -385,24 +385,24 @@ variable {S G H : Scheme.{u}} [G.Over S] [H.Over S] [GrpObj (asOver G S)]
 
 variable (S G) in
 @[mk_iff]
-class IsDiagonalisable : Prop where
+class IsDiagonalizable : Prop where
   existsIso :
     ∃ (A : Type u) (_ : AddCommGroup A) (e : G ≅ Diag S A) (_ : e.hom.IsOver S),
       IsMonHom <| e.hom.asOver S
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-instance {A : Type u} [AddCommGroup A] : IsDiagonalisable S (Diag S A) :=
+instance {A : Type u} [AddCommGroup A] : IsDiagonalizable S (Diag S A) :=
   ⟨A, ‹_›, by exact .refl _, by dsimp; infer_instance, by dsimp; infer_instance⟩
 
 set_option backward.defeqAttrib.useBackward true in
-lemma IsDiagonalisable.of_iso [IsDiagonalisable S H]
-    (e : G ≅ H) [e.hom.IsOver S] [IsMonHom <| e.hom.asOver S] : IsDiagonalisable S G :=
-  let ⟨A, _, e', _, _⟩ := ‹IsDiagonalisable S H›
+lemma IsDiagonalizable.of_iso [IsDiagonalizable S H]
+    (e : G ≅ H) [e.hom.IsOver S] [IsMonHom <| e.hom.asOver S] : IsDiagonalizable S G :=
+  let ⟨A, _, e', _, _⟩ := ‹IsDiagonalizable S H›
   ⟨A, _, e.trans e', by dsimp; infer_instance, by dsimp; infer_instance⟩
 
-lemma IsDiagonalisable.of_isIso [IsDiagonalisable S H]
-    (f : G ⟶ H) [IsIso f] [f.IsOver S] [IsMonHom (f.asOver S)] : IsDiagonalisable S G :=
+lemma IsDiagonalizable.of_isIso [IsDiagonalizable S H]
+    (f : G ⟶ H) [IsIso f] [f.IsOver S] [IsMonHom (f.asOver S)] : IsDiagonalizable S G :=
   have : IsMonHom (Hom.asOver (asIso f).hom S) := ‹_›
   .of_iso (asIso f)
 
@@ -413,12 +413,12 @@ variable {R : CommRingCat.{u}} {G : Scheme.{u}} [G.Over (Spec R)] [GrpObj (asOve
   {A : Type u} [AddCommGroup A]
 
 set_option backward.isDefEq.respectTransparency false in
-instance : IsDiagonalisable (Spec R) (Spec ↧R[A]) := .of_isIso (diagSpecIso R A).inv
+instance : IsDiagonalizable (Spec R) (Spec ↧R[A]) := .of_isIso (diagSpecIso R A).inv
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The spectrum of a diagonalisable Hopf algebra is a diagonalisable group scheme. -/
-instance isDiagonalisable_spec {H : Type u} [CommRing H] [HopfAlgebra R H]
-    [HopfAlgebra.IsDiagonalizable R H] : IsDiagonalisable (Spec R) (Spec ↧H) := by
+instance isDiagonalizable_spec {H : Type u} [CommRing H] [HopfAlgebra R H]
+    [HopfAlgebra.IsDiagonalizable R H] : IsDiagonalizable (Spec R) (Spec ↧H) := by
   obtain ⟨G, _, ⟨e⟩⟩ := HopfAlgebra.IsDiagonalizable.exists_commGroup (R := R) (A := H)
   let e' : R[Additive G] ≃ₐc[R] H :=
     (AddMonoidAlgebra.toMultiplicativeBialgEquiv R R (Additive G)).trans e.symm
@@ -444,8 +444,8 @@ See SGA III, Exposé VIII for more info.
 Note that more generally a not necessarily affine algebraic group `G` over a field `K` is
 diagonalisable iff it is affine and `Γ(G)` is `K`-spanned by its group-like elements, but we do not
 prove that. -/
-lemma isDiagonalisable_iff_span_isGroupLikeElem_eq_top [IsAffine G] :
-    IsDiagonalisable (Spec R) G ↔ Submodule.span R {a : Γ(G, ⊤) | IsGroupLikeElem R a} = ⊤ :=
+lemma isDiagonalizable_iff_span_isGroupLikeElem_eq_top [IsAffine G] :
+    IsDiagonalizable (Spec R) G ↔ Submodule.span R {a : Γ(G, ⊤) | IsGroupLikeElem R a} = ⊤ :=
   sorry
 
 end CommRing
