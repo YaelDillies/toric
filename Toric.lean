@@ -6,7 +6,6 @@ public import Toric.GroupScheme.Character
 public import Toric.GroupScheme.Diagonalizable
 public import Toric.GroupScheme.MonoidAlgebra
 public import Toric.GroupScheme.Torus
-public import Toric.Hopf.Diagonalisable
 public import Toric.Hopf.GrpAlg
 public import Toric.Imports
 public import Toric.Mathlib.Algebra.Category.Ring.Under.Basic
