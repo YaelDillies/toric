@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Category.Grp.EquivalenceGroupAddGroup
 public import Mathlib.AlgebraicGeometry.Limits
 public import Toric.GroupScheme.MonoidAlgebra
+public import Toric.Mathlib.RingTheory.HopfAlgebra.Diagonalizable
 
 @[expose] public noncomputable section
 
@@ -413,6 +414,23 @@ variable {R : CommRingCat.{u}} {G : Scheme.{u}} [G.Over (Spec R)] [GrpObj (asOve
 
 set_option backward.isDefEq.respectTransparency false in
 instance : IsDiagonalisable (Spec R) (Spec ↧R[A]) := .of_isIso (diagSpecIso R A).inv
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The spectrum of a diagonalisable Hopf algebra is a diagonalisable group scheme. -/
+instance isDiagonalisable_spec {H : Type u} [CommRing H] [HopfAlgebra R H]
+    [HopfAlgebra.IsDiagonalizable R H] : IsDiagonalisable (Spec R) (Spec ↧H) := by
+  obtain ⟨G, _, ⟨e⟩⟩ := HopfAlgebra.IsDiagonalizable.exists_commGroup (R := R) (A := H)
+  let e' : R[Additive G] ≃ₐc[R] H :=
+    (AddMonoidAlgebra.toMultiplicativeBialgEquiv R R (Additive G)).trans e.symm
+  let f : Spec ↧H ≅ Spec ↧R[Additive G] :=
+    Scheme.Spec.mapIso e'.toAlgEquiv.toRingEquiv.toCommRingCatIso.op
+  have : f.hom.IsOver (Spec R) := by
+    change ((bialgSpec R).map <| .op <| CommBialgCat.ofHom e'.toBialgHom).hom.left.IsOver _
+    infer_instance
+  have hf : f.hom.asOver (Spec R) =
+      ((bialgSpec R).map <| .op <| CommBialgCat.ofHom e'.toBialgHom).hom := rfl
+  have : IsMonHom (f.hom.asOver (Spec R)) := by rw [hf]; infer_instance
+  exact .of_iso f
 
 variable [IsDomain R]
 

@@ -12,6 +12,7 @@ public import Toric.Mathlib.Algebra.Category.Ring.Under.Basic
 public import Toric.Mathlib.Algebra.Polynomial.Bivariate
 public import Toric.Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Toric.Mathlib.RingTheory.HopfAlgebra.Convolution
+public import Toric.Mathlib.RingTheory.HopfAlgebra.Diagonalizable
 public import Toric.MvLaurentPolynomial
 public import Toric.SphericalVariety
 public import Toric.ToricIdeal
