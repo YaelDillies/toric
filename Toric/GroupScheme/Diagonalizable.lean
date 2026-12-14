@@ -432,21 +432,104 @@ instance isDiagonalizable_spec {H : Type u} [CommRing H] [HopfAlgebra R H]
   have : IsMonHom (f.hom.asOver (Spec R)) := by rw [hf]; infer_instance
   exact .of_iso f
 
+set_option backward.isDefEq.respectTransparency false in
+attribute [local simp] MonObj.ofIso_one MonObj.ofIso_mul in
+instance isMonHom_isoSpec_hom [IsAffine G] : IsMonHom (G.isoSpec.hom.asOver (Spec R)) := by
+  have hhom : (G.isoSpec.asOver (Spec R)).hom = G.isoSpec.hom.asOver (Spec R) := rfl
+  rw [← hhom]
+  let : MonObj ((algSpec R).obj <| .op ↧Γ(G, ⊤)) := .ofIso <| G.isoSpec.asOver (Spec R)
+  let : MonObj (op <| CommAlgCat.of R Γ(G, ⊤)) := algSpec.fullyFaithful.monObj _
+  have h1 : η[(Spec Γ(G, ⊤)).asOver (Spec R)] =
+      Functor.LaxMonoidal.ε (algSpec R) ≫ (algSpec R).map η[op <| CommAlgCat.of R Γ(G, ⊤)] := rfl
+  have h2 : μ[(Spec Γ(G, ⊤)).asOver (Spec R)] =
+      Functor.LaxMonoidal.μ (algSpec R) _ _ ≫
+        (algSpec R).map μ[op <| CommAlgCat.of R Γ(G, ⊤)] := rfl
+  constructor
+  · change η[G.asOver (Spec R)] ≫ (G.isoSpec.asOver (Spec R)).hom =
+      η[(Spec Γ(G, ⊤)).asOver (Spec R)]
+    rw [h1]
+    simp
+  · change μ[G.asOver (Spec R)] ≫ (G.isoSpec.asOver (Spec R)).hom =
+      MonoidalCategory.tensorHom (G.isoSpec.asOver (Spec R)).hom (G.isoSpec.asOver (Spec R)).hom ≫
+        μ[(Spec Γ(G, ⊤)).asOver (Spec R)]
+    rw [h2]
+    have hhi : G.isoSpec.hom.asOver (Spec R) ≫ G.isoSpec.inv.asOver (Spec R) = 𝟙 _ :=
+      (G.isoSpec.asOver (Spec R)).hom_inv_id
+    simp [hhi]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- An affine group scheme `G` over `Spec R` is diagonalizable iff its Hopf algebra of global
+sections `Γ(G, ⊤)` is a diagonalizable `R`-Hopf algebra. -/
+lemma isDiagonalizable_iff_hopfAlgebra [IsAffine G] :
+    IsDiagonalizable (Spec R) G ↔ HopfAlgebra.IsDiagonalizable R Γ(G, ⊤) where
+  mp h := by
+    obtain ⟨A, _, e, _, _⟩ := h
+    let eG : Spec ↧Γ(G, ⊤) ≅ Spec ↧R[A] := G.isoSpec.symm ≪≫ e ≪≫ diagSpecIso R A
+    have : eG.hom.IsOver (Spec R) := by dsimp [eG]; infer_instance
+    have : IsMonHom (eG.hom.asOver (Spec R)) := by dsimp [eG]; infer_instance
+    have : IsMonHom (eG.asOver (Spec R)).hom := ‹_›
+    have : IsMonHom (eG.inv.asOver (Spec R)) := inferInstanceAs (IsMonHom (eG.asOver (Spec R)).inv)
+    let eMon : (bialgSpec R).obj (.op <| CommBialgCat.of R Γ(G, ⊤)) ≅
+        (bialgSpec R).obj (.op <| CommBialgCat.of R R[A]) :=
+      { hom := Mon.Hom.mk (eG.hom.asOver (Spec R))
+        inv := Mon.Hom.mk (eG.inv.asOver (Spec R))
+        hom_inv_id := by ext : 2; exact eG.hom_inv_id
+        inv_hom_id := by ext : 2; exact eG.inv_hom_id }
+    let eBialg : CommBialgCat.of R R[A] ≅ CommBialgCat.of R Γ(G, ⊤) :=
+      (bialgSpec.fullyFaithful.preimageIso eMon).unop
+    let eEquiv : R[A] ≃ₐc[R] Γ(G, ⊤) :=
+      BialgEquiv.ofBialgHom eBialg.hom.hom eBialg.inv.hom
+        (BialgHom.ext fun x ↦ congr($(eBialg.inv_hom_id) x))
+        (BialgHom.ext fun x ↦ congr($(eBialg.hom_inv_id) x))
+    exact .of_bialgEquiv eEquiv
+  mpr _ := by
+    have : IsDiagonalizable (Spec R) (Spec Γ(G, ⊤)) := isDiagonalizable_spec (H := Γ(G, ⊤))
+    exact .of_iso G.isoSpec
+
 variable [IsDomain R]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- An affine algebraic group `G` over a domain `R` is diagonalisable iff it is affine and `Γ(G)` is
-`R`-spanned by its group-like elements.
+/-- An affine algebraic group `G` over a domain `R` is diagonalizable iff `Γ(G, ⊤)` is torsion-free
+over `R` and `R`-spanned by its group-like elements. -/
+lemma isDiagonalizable_iff_noZeroSMulDivisors_and_span_isGroupLikeElem_eq_top [IsAffine G] :
+    IsDiagonalizable (Spec R) G ↔
+      NoZeroSMulDivisors R Γ(G, ⊤) ∧
+        Submodule.span R {a : Γ(G, ⊤) | IsGroupLikeElem R a} = ⊤ where
+  mp h := by
+    have : HopfAlgebra.IsDiagonalizable R Γ(G, ⊤) := isDiagonalizable_iff_hopfAlgebra.mp h
+    obtain ⟨M, _, ⟨e⟩⟩ := HopfAlgebra.IsDiagonalizable.exists_iso R Γ(G, ⊤)
+    have : NoZeroSMulDivisors R (MonoidAlgebra R M) :=
+      ⟨fun {r x} hrx ↦ or_iff_not_imp_left.2 fun hr ↦
+        MonoidAlgebra.ext <| Finsupp.ext fun m ↦ by
+          have hm : r * MonoidAlgebra.coeff x m = 0 := by
+            simpa [MonoidAlgebra.coeff_smul] using congr(MonoidAlgebra.coeff $hrx m)
+          exact (mul_eq_zero.1 hm).resolve_left hr⟩
+    refine ⟨?_, HopfAlgebra.span_isGroupLikeElem_eq_top_of_isDiagonalizable⟩
+    exact e.toLinearEquiv.injective.noZeroSMulDivisors e.toLinearEquiv (map_zero _) (map_smul _)
+  mpr := fun ⟨_, hspan⟩ ↦
+    isDiagonalizable_iff_hopfAlgebra.mpr (.of_span_isGroupLikeElem_eq_top hspan)
 
-Note that this is more generally true over arbitrary commutative rings, but we do not prove that.
-See SGA III, Exposé VIII for more info.
+set_option backward.isDefEq.respectTransparency false in
+/-- An affine algebraic group `G` over a domain `R` whose coordinate ring `Γ(G, ⊤)` is torsion-free
+over `R` (automatic when `R` is a field or `G` is flat over `Spec R`) is diagonalizable iff `Γ(G)`
+is `R`-spanned by its group-like elements.
+
+Without `NoZeroSMulDivisors R Γ(G, ⊤)` the converse fails over a general domain (for example,
+`G = Spec (ℤ[x] / (2x, x^2))` over `Spec ℤ` with `Δ(1 + x) = (1 + x) ⊗ (1 + x)`, `ε(x) = 0`,
+`S = id` is spanned by its group-like elements `1` and `1 + x` but has `2`-torsion, so it cannot be
+isomorphic to `Spec ℤ[M]` for any abelian group `M`).
+
+Note that this is more generally true over arbitrary commutative rings with connected spectrum when
+`G` is flat, see SGA III, Exposé VIII for more info.
 
 Note that more generally a not necessarily affine algebraic group `G` over a field `K` is
-diagonalisable iff it is affine and `Γ(G)` is `K`-spanned by its group-like elements, but we do not
+diagonalizable iff it is affine and `Γ(G)` is `K`-spanned by its group-like elements, but we do not
 prove that. -/
-lemma isDiagonalizable_iff_span_isGroupLikeElem_eq_top [IsAffine G] :
-    IsDiagonalizable (Spec R) G ↔ Submodule.span R {a : Γ(G, ⊤) | IsGroupLikeElem R a} = ⊤ :=
-  sorry
+lemma isDiagonalizable_iff_span_isGroupLikeElem_eq_top [IsAffine G]
+    [NoZeroSMulDivisors R Γ(G, ⊤)] :
+    IsDiagonalizable (Spec R) G ↔ Submodule.span R {a : Γ(G, ⊤) | IsGroupLikeElem R a} = ⊤ := by
+  rw [isDiagonalizable_iff_hopfAlgebra,
+    HopfAlgebra.isDiagonalizable_iff_span_isGroupLikeElem_eq_top]
 
 end CommRing
 end AlgebraicGeometry.Scheme
