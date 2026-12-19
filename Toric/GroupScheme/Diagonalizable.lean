@@ -38,15 +38,12 @@ def Diag : Scheme.{u} :=
 @[simps! -isSimp]
 instance Diag.canonicallyOver : (Diag S M).CanonicallyOver S := by unfold Diag; infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 @[simps! -isSimp one_left mul_left]
 instance Diag.monObjAsOver : MonObj (asOver (Diag S M) S) := by unfold Diag; infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 @[simps! -isSimp inv_left]
 instance Diag.grpObjAsOver : GrpObj (asOver (Diag S G) S) := by unfold Diag; infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 instance Diag.isCommMonObj_asOver : IsCommMonObj (asOver (Diag S M) S) := by
   unfold Diag; infer_instance
 
@@ -312,12 +309,10 @@ lemma HomGrp.add_comp [IsCommMonObj (G''.asOver S)] (f : HomGrp G G' S) (g g' : 
 instance {X Y S : Scheme} [X.Over S] [Y.Over S] (e : X ≅ Y) [e.hom.IsOver S] : e.inv.IsOver S where
   comp_over := by rw [Iso.inv_comp_eq, comp_over]
 
-set_option backward.defeqAttrib.useBackward true in
 instance {X Y S : Scheme} [X.Over S] [Y.Over S] [MonObj (X.asOver S)] [MonObj (Y.asOver S)]
-    (e : X ≅ Y) [e.hom.IsOver S] [IsMonHom (e.hom.asOver S)] : IsMonHom (e.inv.asOver S) := by
-  let e' : X.asOver S ≅ Y.asOver S := Over.isoMk e (by simp)
-  have : IsMonHom e'.hom := ‹_›
-  exact inferInstanceAs (IsMonHom e'.inv)
+    (e : X ≅ Y) [e.hom.IsOver S] [IsMonHom (e.hom.asOver S)] : IsMonHom (e.inv.asOver S) :=
+  have : IsMonHom (e.asOver S).hom := ‹_›
+  inferInstanceAs (IsMonHom (e.asOver S).inv)
 
 instance {X Y S : Scheme} [X.Over S] [Y.Over S] (e : X ≅ Y) [e.hom.IsOver S] :
     e.symm.hom.IsOver S where
@@ -390,12 +385,10 @@ class IsDiagonalizable : Prop where
     ∃ (A : Type u) (_ : AddCommGroup A) (e : G ≅ Diag S A) (_ : e.hom.IsOver S),
       IsMonHom <| e.hom.asOver S
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 instance {A : Type u} [AddCommGroup A] : IsDiagonalizable S (Diag S A) :=
   ⟨A, ‹_›, by exact .refl _, by dsimp; infer_instance, by dsimp; infer_instance⟩
 
-set_option backward.defeqAttrib.useBackward true in
 lemma IsDiagonalizable.of_iso [IsDiagonalizable S H]
     (e : G ≅ H) [e.hom.IsOver S] [IsMonHom <| e.hom.asOver S] : IsDiagonalizable S G :=
   let ⟨A, _, e', _, _⟩ := ‹IsDiagonalizable S H›
@@ -464,7 +457,6 @@ def bialgEquivOfIsoSpec {A B : Type u} [CommRing A] [CommRing B] [Bialgebra R A]
       (e.asOver (Spec R)) (IsMonHom.one_hom (e.hom.asOver _))
       (IsMonHom.mul_hom (e.hom.asOver _))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- An affine group scheme over `Spec R` is diagonalizable iff its Hopf algebra of global sections
 is diagonalizable. -/
 lemma isDiagonalizable_Spec_iff_isDiagonalizable_Γ [IsAffine G] :
@@ -481,7 +473,6 @@ lemma isDiagonalizable_Spec_iff_isDiagonalizable_Γ [IsAffine G] :
 
 variable [IsDomain R]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- An affine algebraic group `G` over a domain `R` with torsion-free coordinate ring `Γ(G, ⊤)` is
 diagonalizable iff `Γ(G, ⊤)` is `R`-spanned by its group-like elements.
 

@@ -39,7 +39,6 @@ namespace SO2Ring
 
 instance : CommRing (SO2Ring R) := by delta SO2Ring; infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 instance : Algebra R (SO2Ring S) := by delta SO2Ring; infer_instance
 
 instance : IsScalarTower R S (SO2Ring S) := by delta SO2Ring; infer_instance
@@ -139,7 +138,6 @@ instance : HopfAlgebra R (SO2Ring R) := by
 
 /-! #### `SO(2, ℂ)` -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The group-like element `X + iY` of `SO2Ring ℂ`. -/
 @[simps!, expose]
 def T : GroupLike ℂ (SO2Ring ℂ) where
@@ -152,7 +150,6 @@ private def complexEquivInv : MonoidAlgebra ℂ (Multiplicative ℤ) →ₐc[ℂ
   MonoidAlgebra.liftGroupLikeBialgHom.comp <| MonoidAlgebra.mapDomainBialgHom ℂ <|
     AddMonoidHom.toMultiplicativeLeft <| zmultiplesHom _ <| .ofMul T
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma complexEquivInv_single (a : Multiplicative ℤ) (b : ℂ) :
     complexEquivInv (.single a b) = b • (T ^ a.toAdd).val := by
   simp [complexEquivInv, Algebra.smul_def]
@@ -178,7 +175,6 @@ private def complexEquivFun : SO2Ring ℂ →ₐc[ℂ] MonoidAlgebra ℂ (Multip
         smul_smul, -MonoidAlgebra.smul_single]
       module
 
-set_option backward.isDefEq.respectTransparency false in
 attribute [-ext] AdjoinRoot.algHom_ext' in
 /-- `SO2Ring ℂ` is isomorphic to the monoid algebra `ℂ[Multiplicative ℤ]`. -/
 private def complexEquivMul : SO2Ring ℂ ≃ₐc[ℂ] MonoidAlgebra ℂ (Multiplicative ℤ) where
@@ -206,7 +202,6 @@ def complexEquiv : SO2Ring ℂ ≃ₐc[ℂ] ℂ[ℤ] :=
     .single (.ofAdd a) b from AddMonoidAlgebra.toMultiplicative_single ..]
   exact complexEquivInv_single (.ofAdd a) b
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp] lemma complexEquiv_inv_C (b : ℂ) :
     complexEquiv.symm (LaurentPolynomial.C b) = algebraMap ℂ (SO2Ring ℂ) b := by
   simp [LaurentPolynomial.C, -LaurentPolynomial.single_eq_C_mul_T, Algebra.algebraMap_eq_smul_one]
@@ -243,7 +238,6 @@ def algHomMulEquiv : WithConv (SO2Ring R →ₐ[R] S) ≃* specialOrthogonalGrou
 
 instance : Algebra S (S ⊗[R] SO2Ring R) := Algebra.TensorProduct.leftAlgebra
 
-set_option backward.isDefEq.respectTransparency false in
 variable (R S) in
 /-- `SO2Ring` is invariant under base change of algebras. -/
 def baseChangeAlgEquiv : S ⊗[R] SO2Ring R ≃ₐ[S] SO2Ring S :=
@@ -262,7 +256,6 @@ lemma baseChangeAlgEquiv_Y : (baseChangeAlgEquiv R S) (1 ⊗ₜ «Y») = «Y» :
   change (baseChangeAlgEquiv R S) (1 ⊗ₜ (AdjoinRoot.of _ _)) = AdjoinRoot.of _ _
   simp [baseChangeAlgEquiv]
 
-set_option backward.isDefEq.respectTransparency false in
 attribute [-ext] AdjoinRoot.algHom_ext' in
 variable (R S) in
 /-- `SO2Ring` is invariant under base change of bialgebras. -/
@@ -404,7 +397,6 @@ private lemma aux3 (σ : Type*) : IsEmpty <| specialOrthogonalGroup (Fin 2) ℝ 
 open scoped AddMonoidAlgebra
 
 set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- `SO(2)` is not a split torus over the real numbers. -/
 theorem not_isSplitTorusOver_SO₂_real : ¬ SO₂(ℝ).IsSplitTorusOver (Spec ↧ℝ) := by
   intro

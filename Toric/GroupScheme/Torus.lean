@@ -39,13 +39,11 @@ class IsSplitTorusOver : Prop where
     ∃ (A : Type u) (_ : AddCommGroup A) (_ : Module.Free ℤ A) (e : G ≅ Diag S A)
       (_ : e.hom.IsOver S), IsMonHom (e.hom.asOver S)
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 instance diag_isSplitTorusOver {A : Type u} [AddCommGroup A] [Module.Free ℤ A] :
     (Diag S A).IsSplitTorusOver S :=
   ⟨A, ‹_›, ‹_›, by exact .refl (S.Diag A), by dsimp; infer_instance, by dsimp; infer_instance⟩
 
-set_option backward.defeqAttrib.useBackward true in
 lemma IsSplitTorusOver.of_isIso [H.IsSplitTorusOver S] (f : G ⟶ H) [IsIso f] [f.IsOver S]
     [IsMonHom (f.asOver S)] : G.IsSplitTorusOver S :=
   have : IsMonHom ((asIso f).hom.asOver S) := ‹_›
